@@ -11,7 +11,7 @@ engine = create_async_engine(
 )
 AsyncSessionLocal = async_sessionmaker(
     bind = engine,
-    class_ = AsyncSession,
+    #class_ = AsyncSession,
     expire_on_commit = False,
 )
 
@@ -20,4 +20,9 @@ class Base(DeclarativeBase):
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with AsyncSessionLocal() as session:
-        yield session
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
