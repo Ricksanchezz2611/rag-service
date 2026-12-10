@@ -5,7 +5,7 @@ from app.config import settings
 def get_genai_client() -> genai.Client:
     return genai.Client(api_key=settings.gemini_api_key)
 
-def embed_text(texts:list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list[list[float]] :
+def embed_texts(texts:list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list[list[float]] :
     if not texts:
         return []
     client = get_genai_client()
