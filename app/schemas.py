@@ -25,4 +25,4 @@ class QueryResponse(BaseModel):
     answer : str
     rewritten_query : str
     used_fallback_search : bool
-    citations : list[citation]
+    citations : list[Citation]
