@@ -35,14 +35,16 @@ async def upsert_chunks(
     return len(rows)
 
 async def search_similar_chunks(
-        db : AsyncSession,
-        query_embedding: list[float],
-        top_k: int = 4,
-        doc_type: str | None = None
+    db: AsyncSession,
+    query_embedding: list[float],
+    top_k: int = 4,
+    doc_type: str | None = None,
 ) -> list[DocumentChunk]:
-    distance = DocumentChunk.embedding.cosine_distance(query_embedding)
-    stmt = select(DocumentChunk).order_by(distance).limit(top_k)
-    if doc_type :
+    stmt = select(DocumentChunk)
+    if doc_type:
         stmt = stmt.where(DocumentChunk.doc_type == doc_type)
+
+    distance = DocumentChunk.embedding.cosine_distance(query_embedding)
+    stmt = stmt.order_by(distance).limit(top_k)
     result = await db.execute(stmt)
     return list(result.scalars().all())
