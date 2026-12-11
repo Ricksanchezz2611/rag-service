@@ -36,6 +36,14 @@ def main() -> None:
                 "uvicorn app.main:app --reload inside the activated virtual environment."
             ),
         },
+        {
+            "source": "incident_escalation.md",
+            "doc_type": "runbook",
+            "content": (
+                "Escalate severity-1 production incidents to the on-call backend lead within "
+                "15 minutes and post status updates every 30 minutes until resolved."
+            ),
+        },
     ]
 
     for doc in docs:
