@@ -25,7 +25,7 @@ async def upsert_chunks(
 
     stmt = insert(DocumentChunk).values(rows).on_conflict_do_update(
         constraint = "uq_source_chunk_index",
-        set = {
+        set_ = {
             "doc_type" : insert(DocumentChunk).excluded.doc_type,
             "content" : insert(DocumentChunk).excluded.content,
             "embedding" : insert(DocumentChunk).excluded.embedding,
