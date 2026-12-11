@@ -31,7 +31,7 @@ async def ingest_document(
             chunks = chunks,
             embeddings= embeddings,
         )
-        db.commit()
+        await db.commit()
     except HTTPException:
         await db.rollback()
         raise
@@ -40,7 +40,7 @@ async def ingest_document(
         raise HTTPException(status_code = 500, detail = "Database error during ingestion") from exc
     except Exception as exc:
         await db.rollback()
-        raise HTTPException(status_code=502, detail=f"Ingestion failed : {exec}") from exc
+        raise HTTPException(status_code=502, detail=f"Ingestion failed : {exc}") from exc
     return IngestResponse(
         source = payload.source,
         doc_type=payload.doc_type,
