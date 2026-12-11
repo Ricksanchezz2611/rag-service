@@ -23,6 +23,6 @@ class QueryRequest(BaseModel):
 
 class QueryResponse(BaseModel):
     answer : str
-    rewritten_query : str
+    rewritten_query : str | None = None
     used_fallback_search : bool
     citations : list[Citation]
