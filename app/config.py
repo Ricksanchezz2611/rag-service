@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     database_url: str
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
-    llm_model: str = "gemini-4-hydrogen"
+    llm_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(env_file = ".env", extra = "ignore")
 
