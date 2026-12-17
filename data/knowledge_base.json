@@ -1,0 +1,162 @@
+[
+  {
+    "source": "deploy_runbook.md",
+    "doc_type": "runbook",
+    "content": "Production deployments freeze on Fridays after 16:00 IST unless an active severity-1 incident requires a hotfix with engineering lead approval. Always verify database migrations and health checks before shifting traffic."
+  },
+  {
+    "source": "incident_escalation.md",
+    "doc_type": "runbook",
+    "content": "Escalate severity-1 production incidents to the on-call backend lead within 15 minutes and post status updates every 30 minutes until resolved."
+  },
+  {
+    "source": "db_pool_exhaustion_runbook.md",
+    "doc_type": "runbook",
+    "content": "When PostgreSQL connection pool exhaustion occurs or asyncpg times out waiting for a connection, check active worker count, verify SQLAlchemy AsyncSession lifecycle, inspect long-running transactions, and temporarily scale down concurrency until connections drain."
+  },
+  {
+    "source": "gemini_503_retry_runbook.md",
+    "doc_type": "runbook",
+    "content": "When LLM generation or embedding calls return HTTP 503 or transient capacity errors, rely on bounded exponential backoff with jitter and model fallback rather than failing the entire query immediately."
+  },
+  {
+    "source": "rollback_procedure.md",
+    "doc_type": "runbook",
+    "content": "If error rates spike or p95 latency degrades after a production release, roll back to the previous known-good deployment commit first before debugging root causes live, and verify backward compatibility of any schema changes."
+  },
+  {
+    "source": "zero_downtime_migrations.md",
+    "doc_type": "runbook",
+    "content": "Never drop or rename an active PostgreSQL column in the same release as application code that reads it. Use expand-and-contract migrations: add nullable columns or new indexes first, backfill safely, deploy code, and clean up old columns in a later release."
+  },
+  {
+    "source": "secret_rotation_runbook.md",
+    "doc_type": "runbook",
+    "content": "If an API key, database credential, or webhook secret is exposed or suspected compromised, rotate the credential immediately, update runtime environment variables, restart service workers, and audit recent access logs."
+  },
+  {
+    "source": "high_disk_io_runbook.md",
+    "doc_type": "runbook",
+    "content": "Investigate high database disk I/O by checking sequential scans on large tables, index bloat, heavy batch writes, and vacuum activity. Add missing indexes or batch bulk inserts into smaller chunks."
+  },
+  {
+    "source": "local_dev_guide.md",
+    "doc_type": "docs",
+    "content": "Start the PostgreSQL pgvector container with Docker Compose before running uvicorn app.main:app --reload inside the activated virtual environment."
+  },
+  {
+    "source": "env_configuration_guide.md",
+    "doc_type": "docs",
+    "content": "Configure runtime settings via environment variables loaded through Pydantic BaseSettings. Never commit .env files or raw credentials to Git; keep non-secret defaults and variable names documented in .env.example."
+  },
+  {
+    "source": "ingest_api_guide.md",
+    "doc_type": "docs",
+    "content": "Use POST /ingest to submit source, doc_type, and content payloads. Ensure database transactions commit explicitly so newly ingested chunks and embeddings are immediately visible to subsequent queries."
+  },
+  {
+    "source": "query_api_guide.md",
+    "doc_type": "docs",
+    "content": "Use POST /query with a question, optional doc_type filter, and top_k limit to retrieve relevant chunks, grade context relevance, rewrite unclear queries when needed, and return a grounded answer with citations."
+  },
+  {
+    "source": "doc_type_filtering_guide.md",
+    "doc_type": "docs",
+    "content": "Passing doc_type restricts candidate vector retrieval to matching document categories such as runbook, docs, architecture, or troubleshooting, reducing irrelevant cross-topic matches."
+  },
+  {
+    "source": "testing_and_linting_guide.md",
+    "doc_type": "docs",
+    "content": "Run static checks, syntax/compilation checks, and automated test suites before merging changes into the main branch so broken imports, schema mismatches, or regressions are caught early."
+  },
+  {
+    "source": "pagination_and_limits_guide.md",
+    "doc_type": "docs",
+    "content": "Enforce explicit upper and lower bounds on top_k and payload sizes using Pydantic field validation so oversized requests cannot starve memory or slow down vector similarity queries."
+  },
+  {
+    "source": "healthcheck_guide.md",
+    "doc_type": "docs",
+    "content": "Keep health endpoints lightweight and fast so platform health probes confirm the HTTP process is alive without triggering heavy LLM calls on every probe."
+  },
+  {
+    "source": "corrective_rag_architecture.md",
+    "doc_type": "architecture",
+    "content": "Corrective RAG uses a graph workflow to evaluate retrieved chunks before generating an answer. If retrieved context is insufficient or off-target, the graph rewrites the query and retries retrieval instead of blindly trusting weak matches."
+  },
+  {
+    "source": "pgvector_hnsw_index_design.md",
+    "doc_type": "architecture",
+    "content": "PostgreSQL with pgvector and an HNSW index accelerates approximate nearest-neighbor cosine similarity search over embeddings without scanning every row sequentially as document volume grows."
+  },
+  {
+    "source": "async_fastapi_sqlalchemy_design.md",
+    "doc_type": "architecture",
+    "content": "FastAPI async endpoints pair with SQLAlchemy AsyncSession and asyncpg to avoid blocking the event loop on database I/O. Long-running synchronous SDK calls are offloaded via asyncio.to_thread to keep the event loop responsive."
+  },
+  {
+    "source": "chunking_strategy_design.md",
+    "doc_type": "architecture",
+    "content": "Split long documents into overlapping chunks with metadata linking each chunk back to its parent source and doc_type so citations stay traceable to the original document."
+  },
+  {
+    "source": "citation_grounding_design.md",
+    "doc_type": "architecture",
+    "content": "Instruct the generation step to answer strictly from retrieved chunks and attach source citations so users can verify where each claim came from and spot unsupported answers."
+  },
+  {
+    "source": "stateless_api_render_neon_design.md",
+    "doc_type": "architecture",
+    "content": "Keep the FastAPI web service stateless by storing embeddings, chunks, and metadata in managed PostgreSQL on Neon while running the ASGI server on Render with environment-injected secrets."
+  },
+  {
+    "source": "idempotent_ingestion_design.md",
+    "doc_type": "architecture",
+    "content": "Design ingestion pipelines so re-running a seed script or retrying a failed request handles duplicate or updated sources cleanly without corrupting stored chunks."
+  },
+  {
+    "source": "observability_logging_design.md",
+    "doc_type": "architecture",
+    "content": "Log structured request context, retrieval counts, rewrite triggers, and upstream errors while masking secrets and API keys so production issues are diagnosable without leaking sensitive values."
+  },
+  {
+    "source": "empty_retrieval_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "If /query returns no matching chunks, check whether data has been ingested into the target database, confirm doc_type spelling matches stored values, and verify embedding dimensions match the pgvector column."
+  },
+  {
+    "source": "ssl_connection_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "Cloud PostgreSQL providers like Neon require TLS/SSL connections. Ensure the async SQLAlchemy URL uses the postgresql+asyncpg scheme and configures SSL properly rather than passing incompatible libpq-only query flags."
+  },
+  {
+    "source": "null_field_validation_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "Pydantic response models can fail validation if an optional field such as rewritten_query returns None when no rewrite was needed. Mark optional fields explicitly or normalize defaults before constructing the response."
+  },
+  {
+    "source": "cold_start_timeout_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "Free or scaled-to-zero cloud web instances may cold-start on the first request after idle time, causing longer initial response times. Increase client request timeouts and retry transient connection or gateway errors."
+  },
+  {
+    "source": "schema_mismatch_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "If requests return 422 Unprocessable Entity, compare the JSON request body keys and types against the Pydantic request schema, checking required fields, string vs. list types, and allowed enum or field bounds."
+  },
+  {
+    "source": "cors_and_headers_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "Verify Content-Type: application/json and any required authentication or custom headers when calling HTTP endpoints programmatically via urllib, httpx, or curl."
+  },
+  {
+    "source": "stale_embeddings_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "If search quality drops after changing the embedding model or chunking rules, re-embed and re-ingest existing documents so all vectors in the table share the same embedding space."
+  },
+  {
+    "source": "query_rewrite_loop_troubleshooting.md",
+    "doc_type": "troubleshooting",
+    "content": "Cap query rewrite iterations in the LangGraph state so ambiguous or out-of-domain questions terminate cleanly after a bounded number of attempts instead of looping indefinitely."
+  }
+]
